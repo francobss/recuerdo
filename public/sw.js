@@ -1,7 +1,7 @@
 // Service worker mínimo: hace la app instalable y la deja abrir sin conexión.
 // Estrategia: network-first para navegación (siempre la última versión),
 // cache-first para assets con hash de Vite.
-const CACHE = "poemav-v1";
+const CACHE = "poemav-v2";
 const SHELL = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
