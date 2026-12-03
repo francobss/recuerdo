@@ -20,6 +20,8 @@ export default function CouponCollection({ coupons, stats, onOpen, onRedeem }) {
           if (item.status === "locked" || item.category !== category) return false;
         }
         if (status === "all") return true;
+        // Con copias, un cupón puede estar disponible y tener canjes a la vez.
+        if (status === "redeemed") return item.used > 0;
         return item.status === status;
       }),
     [coupons, status, category]

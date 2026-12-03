@@ -11,6 +11,7 @@ const Regreso = lazy(() => import("./pages/Regreso"));
 const CartaParaVos = lazy(() => import("./pages/CartaParaVos"));
 const Universo = lazy(() => import("./pages/Universo"));
 const Cupones = lazy(() => import("./pages/Cupones"));
+const Habitacion = lazy(() => import("./pages/Habitacion"));
 
 const SESSION_KEY = "poemav_session";
 
@@ -118,6 +119,14 @@ export default function App() {
         element={
           <RutaProtegida autenticado={autenticado} onLogout={handleLogout}>
             <Cupones />
+          </RutaProtegida>
+        }
+      />
+      <Route
+        path="/habitacion"
+        element={
+          <RutaProtegida autenticado={autenticado} onLogout={handleLogout}>
+            <Habitacion />
           </RutaProtegida>
         }
       />

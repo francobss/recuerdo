@@ -6,7 +6,12 @@
 //   version: 1,
 //   lastUnlockAt: 1700000000000 | null,      // instante (ms epoch) del último descubrimiento
 //   coupons: {
-//     "vale-001": { unlockedAt: 1700000000000, redeemedAt: null | 1700000000000 }
+//     "vale-001": {
+//       unlockedAt: 1700000000000,             // primera vez que salió
+//       copies: 3,                             // veces que salió
+//       used: 1,                               // copias ya canjeadas
+//       redeemedAt: null | 1700000000000       // último canje
+//     }
 //   }
 // }
 //
@@ -43,11 +48,21 @@ export function sanitizeState(raw) {
   let newestUnlock = 0;
   for (const [id, entry] of Object.entries(source)) {
     if (!entry || typeof entry !== "object" || !isTimestamp(entry.unlockedAt)) continue;
+    // Los datos anteriores a las copias no traen copies/used: valen 1 copia.
+    const redeemedAt = isTimestamp(entry.redeemedAt) ? entry.redeemedAt : null;
+    const copies = Number.isInteger(entry.copies) && entry.copies > 0 ? entry.copies : 1;
+    const used = Number.isInteger(entry.used) && entry.used >= 0
+      ? Math.min(entry.used, copies)
+      : redeemedAt === null ? 0 : 1;
     state.coupons[id] = {
       unlockedAt: entry.unlockedAt,
-      redeemedAt: isTimestamp(entry.redeemedAt) ? entry.redeemedAt : null,
+      redeemedAt,
+      copies,
+      used,
+      ...(entry.bonus === true && { bonus: true }),
     };
-    newestUnlock = Math.max(newestUnlock, entry.unlockedAt);
+    // Los cupones ganados jugando no mueven la espera del sobre diario.
+    if (entry.bonus !== true) newestUnlock = Math.max(newestUnlock, entry.unlockedAt);
   }
 
   if (isTimestamp(raw.lastUnlockAt)) {
@@ -101,12 +116,14 @@ export function getUnlockedIds(state) {
 
 export function getStats(state) {
   const ids = getUnlockedIds(state);
-  const redeemed = ids.filter((id) => state.coupons[id].redeemedAt !== null).length;
+  // "unlocked" cuenta cupones distintos; "redeemed" y "available" cuentan copias.
+  const redeemed = ids.reduce((sum, id) => sum + state.coupons[id].used, 0);
+  const copies = ids.reduce((sum, id) => sum + state.coupons[id].copies, 0);
   return {
     total: TOTAL_COUPONS,
     unlocked: ids.length,
     redeemed,
-    available: ids.length - redeemed,
+    available: copies - redeemed,
     isComplete: ids.length >= TOTAL_COUPONS,
   };
 }
@@ -146,16 +163,33 @@ export function unlockCoupon(couponId, now = Date.now()) {
   return { ok: true, state: next, persisted };
 }
 
-/** Marca un cupón desbloqueado como canjeado. No toca el desbloqueo diario. */
+/**
+ * Suma un cupón ganado como premio (juegos y desafíos). Si ya lo tenía, agrega
+ * una copia. No depende de la espera de 24 h ni la reinicia.
+ */
+export function grantBonusCoupon(couponId, now = Date.now()) {
+  const state = readState();
+  if (!(couponId in COUPONS_BY_ID)) return { ok: false, reason: "unknown", state };
+  const entry = state.coupons[couponId];
+  const granted = entry
+    ? { ...entry, copies: entry.copies + 1 }
+    : { unlockedAt: now, redeemedAt: null, copies: 1, used: 0, bonus: true };
+
+  const next = { ...state, coupons: { ...state.coupons, [couponId]: granted } };
+  const persisted = writeState(next);
+  return { ok: true, state: next, persisted };
+}
+
+/** Canjea una copia de un cupón desbloqueado. No toca el desbloqueo diario. */
 export function redeemCoupon(couponId, now = Date.now()) {
   const state = readState();
   const entry = state.coupons[couponId];
   if (!entry || !(couponId in COUPONS_BY_ID)) return { ok: false, reason: "not-unlocked", state };
-  if (entry.redeemedAt !== null) return { ok: false, reason: "already-redeemed", state };
+  if (entry.used >= entry.copies) return { ok: false, reason: "already-redeemed", state };
 
   const next = {
     ...state,
-    coupons: { ...state.coupons, [couponId]: { ...entry, redeemedAt: now } },
+    coupons: { ...state.coupons, [couponId]: { ...entry, used: entry.used + 1, redeemedAt: now } },
   };
   const persisted = writeState(next);
   return { ok: true, state: next, persisted };

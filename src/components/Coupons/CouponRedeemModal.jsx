@@ -28,7 +28,11 @@ export default function CouponRedeemModal({ coupon, onConfirm, onClose }) {
           <>
             <h2>¿Estás segura de que querés canjear este cupón?</h2>
             <p className="vale-confirm-title">{coupon.title}</p>
-            <p className="vale-confirm-hint">Una vez canjeado no vuelve a estar disponible.</p>
+            <p className="vale-confirm-hint">
+              {coupon.copies - coupon.used > 1
+                ? `Se usa una copia. Te van a quedar ${coupon.copies - coupon.used - 1}.`
+                : "Es tu última copia: no vuelve a estar disponible hasta que te salga otra vez."}
+            </p>
             <div className="vale-actions">
               <button type="button" className="vale-btn vale-btn--primary" onClick={handleConfirm}>
                 Sí, canjear

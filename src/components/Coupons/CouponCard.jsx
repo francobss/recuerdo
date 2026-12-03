@@ -19,6 +19,7 @@ export default function CouponCard({ coupon, onOpen, onRedeem }) {
   const visual = CATEGORY_VISUALS[coupon.category];
   const Icon = visual.icon;
   const redeemed = coupon.status === "redeemed";
+  const left = coupon.copies - coupon.used;
 
   return (
     <li className="vale-card" data-status={coupon.status} style={{ "--accent": visual.accent }}>
@@ -34,7 +35,7 @@ export default function CouponCard({ coupon, onOpen, onRedeem }) {
         </span>
         <span className="vale-badge" data-status={coupon.status}>
           {redeemed && <Check strokeWidth={2} aria-hidden="true" />}
-          {redeemed ? "Canjeado" : "Disponible"}
+          {redeemed ? "Canjeado" : left > 1 ? `Disponibles ×${left}` : "Disponible"}
         </span>
       </button>
       {!redeemed && (

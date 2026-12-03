@@ -1,4 +1,4 @@
-import { CalendarCheck, Sparkles } from "lucide-react";
+import { CalendarCheck, Copy, Sparkles } from "lucide-react";
 import CouponModalShell from "./CouponModalShell";
 import CouponTicket from "./CouponTicket";
 import { formatDateTime } from "./couponVisuals";
@@ -16,10 +16,16 @@ export default function CouponDetail({ coupon, onClose, onRedeem }) {
             <Sparkles strokeWidth={1.6} aria-hidden="true" />
             Descubierto el {formatDateTime(coupon.unlockedAt)}
           </li>
-          {redeemed && (
+          {coupon.copies > 1 && (
+            <li>
+              <Copy strokeWidth={1.6} aria-hidden="true" />
+              Te quedan {coupon.copies - coupon.used} de {coupon.copies} copias
+            </li>
+          )}
+          {coupon.redeemedAt && (
             <li>
               <CalendarCheck strokeWidth={1.6} aria-hidden="true" />
-              Canjeado el {formatDateTime(coupon.redeemedAt)}
+              {redeemed ? "Canjeado el" : "Último canje:"} {formatDateTime(coupon.redeemedAt)}
             </li>
           )}
         </ul>

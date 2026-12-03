@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, History, Waves, Quote, Sparkles, Ticket } from "lucide-react";
+import { ArrowLeft, History, Waves, Quote, Sparkles, Ticket, Search } from "lucide-react";
 import CategoryCard from "../components/CategoryCard";
 import RegresoCard from "../components/RegresoCard";
 import CartaCard from "../components/CartaCard";
@@ -48,6 +48,14 @@ const seccionesExtra = [
     icono: Ticket,
     ruta: "/cupones",
     textoBoton: "Descubrir mi sorpresa",
+  },
+  {
+    slug: "habitacion",
+    nombre: "Nuestra habitación",
+    descripcion: "Hay cosas perdidas por todos lados. ¿Me ayudás a encontrarlas?",
+    icono: Search,
+    ruta: "/habitacion",
+    textoBoton: "Empezar a buscar",
   },
 ];
 

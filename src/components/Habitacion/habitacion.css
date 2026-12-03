@@ -1,0 +1,54 @@
+/* Nuestra habitación. Usa los colores de .vale (coupons.css). */
+
+/* Más ancha que la columna del sitio, centrada. */
+.hab { width: min(1280px, calc(100vw - 32px)); margin-left: 50%; transform: translateX(-50%); }
+.hab-header { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
+.hab-header h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 600; }
+.hab-stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+
+.hab-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.hab-list li { display: flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid var(--v-line); border-radius: 999px; background: var(--v-white); font-size: 0.85rem; transition: background 0.3s, color 0.3s; }
+.hab-list li svg { width: 14px; height: 14px; }
+.hab-list li.is-found { background: var(--v-wine); border-color: var(--v-wine); color: var(--v-cream); }
+.hab-list li.is-found span { text-decoration: line-through; }
+
+.hab-stage { position: relative; }
+.hab-scroll { overflow: auto; overscroll-behavior: contain; height: max(430px, min(calc(100vh - 250px), calc((min(1280px, 100vw - 32px) - 12px) * 0.625))); border: 6px solid #6b3f2d; border-radius: 20px; background: #ecd3c4; box-shadow: 0 24px 60px -28px rgba(80, 35, 45, 0.6); }
+.hab-scroll svg { display: block; margin: 0 auto; height: calc(100% * var(--zoom, 1)); aspect-ratio: 1600 / 1000; user-select: none; }
+.hab-zoom { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 6px; }
+.hab-zoom button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--v-wine); border-radius: 50%; background: var(--v-white); }
+.hab-zoom button:disabled { opacity: 0.45; }
+.hab-zoom svg { width: 18px; height: 18px; }
+/* Celular en vertical: toda la habitación a lo ancho; la lista queda a la vista. */
+.is-portrait .hab-scroll { height: auto; min-height: 0; aspect-ratio: 1036 / 2000; }
+.is-portrait .hab-scroll svg { width: calc(100% * var(--zoom, 1)); height: auto; aspect-ratio: 1036 / 2000; }
+.is-portrait .hab-zoom { top: 14px; bottom: auto; }
+@media (max-width: 640px) and (orientation: portrait) {
+  .hab-list { position: sticky; top: 69px; z-index: 5; margin-inline: -4px; padding: 8px 4px; background: rgba(255, 248, 241, 0.94); border-radius: 14px; }
+}
+.hab-footer { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 0.8rem; }
+
+.hab-obj { cursor: pointer; outline: none; }
+.hab-art { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.15s; }
+@media (hover: hover) { .hab-obj:hover .hab-art { transform: scale(1.07); } }
+.hab-obj:focus-visible .hab-hit { stroke: #75485b; stroke-width: 4; }
+.hab-art.is-wrong { animation: hab-shake 0.4s; }
+.hab-obj.is-found { pointer-events: none; }
+.hab-obj.is-found .hab-art { animation: hab-found 0.8s forwards; }
+.hab-ring { fill: none; stroke: #ffd98a; stroke-width: 6; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: hab-ring 0.8s ease-out; }
+
+.hab-modal { display: grid; gap: 12px; max-height: 88vh; overflow-y: auto; padding: 28px 22px; border: 1px solid var(--v-line); border-radius: 24px; background: var(--v-cream); text-align: center; box-shadow: 0 30px 60px -25px rgba(60, 25, 35, 0.6); }
+.hab-modal .vale-actions { justify-content: center; }
+.hab-modal h2 { font-size: 1.6rem; font-weight: 600; }
+.hab-note { font-size: 0.85rem; color: var(--v-wine-60); }
+.hab-confetti { position: fixed; top: -16px; width: 8px; height: 13px; opacity: 0; pointer-events: none; animation: hab-fall 2.4s linear; }
+
+@keyframes hab-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+@keyframes hab-found { 40% { transform: translateY(-34px) scale(1.5); opacity: 1; } 100% { transform: translateY(-50px) scale(0.4); opacity: 0; } }
+@keyframes hab-ring { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes hab-fall { from { opacity: 1; } to { transform: translateY(105vh) rotate(620deg); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hab-art, .hab-ring { animation-duration: 0.01ms !important; transition: none; }
+  .hab-confetti { display: none; }
+}

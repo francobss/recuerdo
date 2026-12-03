@@ -55,12 +55,14 @@ export function useCouponGame() {
     () =>
       COUPONS.map((item) => {
         const entry = state.coupons[item.id];
-        if (!entry) return { ...item, status: "locked", unlockedAt: null, redeemedAt: null };
+        if (!entry) return { ...item, status: "locked", unlockedAt: null, redeemedAt: null, copies: 0, used: 0 };
         return {
           ...item,
-          status: entry.redeemedAt !== null ? "redeemed" : "available",
+          status: entry.used >= entry.copies ? "redeemed" : "available",
           unlockedAt: entry.unlockedAt,
           redeemedAt: entry.redeemedAt,
+          copies: entry.copies,
+          used: entry.used,
         };
       }),
     [state]
@@ -78,7 +80,7 @@ export function useCouponGame() {
     const result = unlockCoupon(chosen.id);
     setState(result.state);
     if (!result.ok) return null;
-    return { ...chosen, unlockedAt: result.state.coupons[chosen.id].unlockedAt, redeemedAt: null, status: "available" };
+    return { ...chosen, unlockedAt: result.state.coupons[chosen.id].unlockedAt, redeemedAt: null, copies: 1, used: 0, status: "available" };
   }, []);
 
   const redeem = useCallback((couponId) => {
