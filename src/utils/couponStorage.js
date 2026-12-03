@@ -157,7 +157,7 @@ export function unlockCoupon(couponId, now = Date.now()) {
   const next = {
     ...state,
     lastUnlockAt: now,
-    coupons: { ...state.coupons, [couponId]: { unlockedAt: now, redeemedAt: null } },
+    coupons: { ...state.coupons, [couponId]: { unlockedAt: now, redeemedAt: null, copies: 1, used: 0 } },
   };
   const persisted = writeState(next);
   return { ok: true, state: next, persisted };
