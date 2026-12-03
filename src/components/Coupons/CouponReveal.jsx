@@ -48,7 +48,9 @@ export default function CouponReveal({ coupon, onClose, onViewCollection, isLast
         <div className="vale-reveal-ticket">
           <CouponTicket coupon={coupon} />
         </div>
-        <p className="vale-reveal-note">Ya está guardado en tu colección.</p>
+        <p className="vale-reveal-note">{coupon.copies > 1
+            ? `Ya lo tenías: sumaste una copia (salió ${coupon.copies} veces).`
+            : "Ya está guardado en tu colección."}</p>
         <div className="vale-actions">
           <button type="button" className="vale-btn vale-btn--primary" onClick={onViewCollection}>
             <Ticket strokeWidth={1.7} aria-hidden="true" /> Ver mis cupones

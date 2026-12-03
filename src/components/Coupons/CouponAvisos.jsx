@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Bell, BellRing } from "lucide-react";
 import { pushSoportado, usePushAvisos } from "../../hooks/usePushAvisos";
 
-export default function CouponAvisos({ nextUnlockAt, isComplete }) {
-  const { permiso, suscripto, activar } = usePushAvisos(isComplete ? null : nextUnlockAt);
+export default function CouponAvisos({ nextUnlockAt }) {
+  const { permiso, suscripto, activar } = usePushAvisos(nextUnlockAt);
   const [fallo, setFallo] = useState(false);
 
-  if (!pushSoportado || isComplete) return null;
+  if (!pushSoportado) return null;
 
   if (permiso === "granted" && suscripto) {
     return (

@@ -8,7 +8,6 @@ import CouponReveal from "./CouponReveal";
 import CouponCollection from "./CouponCollection";
 import CouponDetail from "./CouponDetail";
 import CouponRedeemModal from "./CouponRedeemModal";
-import CouponComplete from "./CouponComplete";
 import CouponBackup from "./CouponBackup";
 import CouponAvisos from "./CouponAvisos";
 import "./coupons.css";
@@ -33,7 +32,7 @@ export default function CouponGame() {
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
   const { coupons, stats, nextUnlockAt, canDiscover } = game;
-  const waiting = !canDiscover && !stats.isComplete;
+  const waiting = !canDiscover;
   const detail = coupons.find((item) => item.id === detailId) ?? null;
   const redeeming = coupons.find((item) => item.id === redeemId) ?? null;
 
@@ -56,7 +55,9 @@ export default function CouponGame() {
     ? "Un momento…"
     : waiting
       ? "Tu sorpresa de hoy ya está descubierta. La próxima te espera en…"
-      : welcome;
+      : stats.isComplete
+        ? "¡Colección completa! Ahora cada sobre suma una copia."
+        : welcome;
 
   return (
     <div className="vale vale-panel">
@@ -64,16 +65,12 @@ export default function CouponGame() {
 
       {view === "home" ? (
         <>
-          {stats.isComplete && !opening && !revealed ? (
-            <CouponComplete onViewCollection={() => setView("collection")} />
-          ) : (
-            <CouponEnvelope
-              canDiscover={canDiscover}
-              opening={opening}
-              onDiscover={handleDiscover}
-              message={message}
-            />
-          )}
+          <CouponEnvelope
+            canDiscover={canDiscover}
+            opening={opening}
+            onDiscover={handleDiscover}
+            message={message}
+          />
           <CouponProgress stats={stats} nextUnlockAt={nextUnlockAt} waiting={waiting && !opening} />
         </>
       ) : (
@@ -85,7 +82,7 @@ export default function CouponGame() {
         />
       )}
 
-      <CouponAvisos nextUnlockAt={waiting ? nextUnlockAt : null} isComplete={stats.isComplete} />
+      <CouponAvisos nextUnlockAt={waiting ? nextUnlockAt : null} />
 
       <CouponBackup
         stats={stats}
@@ -97,7 +94,7 @@ export default function CouponGame() {
       {revealed && (
         <CouponReveal
           coupon={revealed}
-          isLast={stats.isComplete}
+          isLast={stats.isComplete && revealed.copies === 1}
           onClose={() => setRevealed(null)}
           onViewCollection={() => {
             setRevealed(null);

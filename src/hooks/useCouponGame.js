@@ -75,12 +75,12 @@ export function useCouponGame() {
       setState(fresh);
       return null;
     }
-    const chosen = pickCoupon(COUPONS, new Set(getUnlockedIds(fresh)));
+    const chosen = pickCoupon(COUPONS, new Set(getStats(fresh).isComplete ? [] : getUnlockedIds(fresh)));
     if (!chosen) return null;
     const result = unlockCoupon(chosen.id);
     setState(result.state);
     if (!result.ok) return null;
-    return { ...chosen, unlockedAt: result.state.coupons[chosen.id].unlockedAt, redeemedAt: null, copies: 1, used: 0, status: "available" };
+    return { ...chosen, ...result.state.coupons[chosen.id], status: "available" };
   }, []);
 
   const redeem = useCallback((couponId) => {

@@ -139,25 +139,32 @@ export function getNextUnlockAt(state, now = Date.now()) {
 }
 
 export function canUnlock(state, now = Date.now()) {
-  if (getStats(state).isComplete) return false;
   const next = getNextUnlockAt(state, now);
   return next === null || now >= next;
 }
 
 /**
+ * Abre el sobre: da un cupón nuevo o, con la colección completa, suma una copia.
  * Desbloquea un cupón concreto. Relee el estado guardado para validar contra
  * lo último que hay en disco (por ejemplo si hay otra pestaña abierta).
  */
 export function unlockCoupon(couponId, now = Date.now()) {
   const state = readState();
   if (!(couponId in COUPONS_BY_ID)) return { ok: false, reason: "unknown", state };
-  if (couponId in state.coupons) return { ok: false, reason: "already-unlocked", state };
+  const entry = state.coupons[couponId];
+  // Mientras falten cupones, el sobre no repite.
+  if (entry && !getStats(state).isComplete) return { ok: false, reason: "already-unlocked", state };
   if (!canUnlock(state, now)) return { ok: false, reason: "too-soon", state };
 
   const next = {
     ...state,
     lastUnlockAt: now,
-    coupons: { ...state.coupons, [couponId]: { unlockedAt: now, redeemedAt: null, copies: 1, used: 0 } },
+    coupons: {
+      ...state.coupons,
+      [couponId]: entry
+        ? { ...entry, copies: entry.copies + 1 }
+        : { unlockedAt: now, redeemedAt: null, copies: 1, used: 0 },
+    },
   };
   const persisted = writeState(next);
   return { ok: true, state: next, persisted };
